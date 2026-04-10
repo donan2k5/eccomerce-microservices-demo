@@ -1,3 +1,5 @@
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+
 export enum OrderStatus {
   PENDING = 'PENDING',
   INVENTORY_RESERVING = 'INVENTORY_RESERVING',
@@ -13,10 +15,31 @@ export interface CartItem {
   name: string;
 }
 
-export interface OrderRecord {
-  id: string;
-  userId: string;
-  items: CartItem[];
-  total: number;
-  status: OrderStatus;
+@Entity('orders')
+export class OrderEntity {
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+
+  @Column()
+  userId!: string;
+
+  @Column({
+    type: 'jsonb'
+  })
+  items!: CartItem[];
+
+  @Column({
+    type: 'numeric'
+  })
+  total!: number;
+
+  @Column({
+    type: 'varchar'
+  })
+  status!: OrderStatus;
+
+  @CreateDateColumn()
+  createdAt!: Date;
 }
+
+export type OrderRecord = OrderEntity;

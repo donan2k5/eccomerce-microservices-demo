@@ -9,7 +9,7 @@ export interface CheckoutInput {
 }
 
 export interface CheckoutManager {
-  createOrder(input: Omit<OrderRecord, 'id'>): Promise<OrderRecord>;
+  createOrder(input: Omit<OrderRecord, 'id' | 'createdAt'>): Promise<OrderRecord>;
   saveOutbox(input: NewOutboxEntry): Promise<unknown>;
 }
 

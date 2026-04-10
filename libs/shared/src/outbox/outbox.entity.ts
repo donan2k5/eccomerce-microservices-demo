@@ -52,6 +52,12 @@ export class OutboxEntity {
     nullable: true
   })
   publishedAt!: Date | null;
+
+  @Column({
+    type: 'text',
+    nullable: true
+  })
+  lastError!: string | null;
 }
 
 export interface NewOutboxEntry {

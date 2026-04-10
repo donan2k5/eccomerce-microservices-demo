@@ -1,14 +1,10 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 
-import { CheckoutService } from './checkout.service';
-import { InMemoryOrderStore } from './orders.store';
+import { OrdersApplicationService } from './orders.application.service';
 
 @Controller('orders')
 export class OrdersController {
-  constructor(
-    private readonly checkoutService: CheckoutService,
-    private readonly orderStore: InMemoryOrderStore
-  ) {}
+  constructor(private readonly ordersApplicationService: OrdersApplicationService) {}
 
   @Post('checkout')
   async checkout(
@@ -18,11 +14,11 @@ export class OrdersController {
       items: Array<{ productId: string; quantity: number; price: number; name: string }>;
     }
   ) {
-    return this.checkoutService.checkout(this.orderStore, body);
+    return this.ordersApplicationService.checkout(body);
   }
 
   @Get(':orderId')
   async getOrder(@Param('orderId') orderId: string) {
-    return this.orderStore.getOrder(orderId);
+    return this.ordersApplicationService.getOrder(orderId);
   }
 }

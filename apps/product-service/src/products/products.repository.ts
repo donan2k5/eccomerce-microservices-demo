@@ -1,27 +1,29 @@
 import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'crypto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
-import type { ProductEntity } from './product.entity';
+import { ProductEntity } from './product.entity';
 
 @Injectable()
-export class InMemoryProductsRepository {
-  private readonly products = new Map<string, ProductEntity>();
+export class ProductsRepository {
+  constructor(
+    @InjectRepository(ProductEntity)
+    private readonly productsRepository: Repository<ProductEntity>
+  ) {}
 
   async findAll(): Promise<ProductEntity[]> {
-    return Array.from(this.products.values());
+    return this.productsRepository.find({
+      order: { createdAt: 'DESC' }
+    });
   }
 
   async findById(id: string): Promise<ProductEntity | null> {
-    return this.products.get(id) || null;
+    return this.productsRepository.findOne({
+      where: { id }
+    });
   }
 
   async create(input: Omit<ProductEntity, 'id' | 'createdAt'>): Promise<ProductEntity> {
-    const product: ProductEntity = {
-      id: randomUUID(),
-      createdAt: new Date().toISOString(),
-      ...input
-    };
-    this.products.set(product.id, product);
-    return product;
+    return this.productsRepository.save(this.productsRepository.create(input));
   }
 }

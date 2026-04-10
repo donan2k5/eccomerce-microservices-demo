@@ -7,7 +7,7 @@ describe('ProductsService', () => {
       findById: jest.fn(async () => null),
       create: jest.fn(async (input) => ({
         id: 'unused',
-        createdAt: '2026-04-11T00:00:00.000Z',
+        createdAt: new Date('2026-04-11T00:00:00.000Z'),
         ...input
       }))
     };
@@ -19,7 +19,7 @@ describe('ProductsService', () => {
           description: 'Wireless mouse',
           price: 25,
           imageUrl: 'https://cdn.example.com/mouse.jpg',
-          createdAt: '2026-04-11T00:00:00.000Z'
+          createdAt: new Date('2026-04-11T00:00:00.000Z')
         }
       ]),
       set: jest.fn(async () => undefined),
@@ -37,7 +37,7 @@ describe('ProductsService', () => {
         description: 'Wireless mouse',
         price: 25,
         imageUrl: 'https://cdn.example.com/mouse.jpg',
-        createdAt: '2026-04-11T00:00:00.000Z'
+        createdAt: new Date('2026-04-11T00:00:00.000Z')
       }
     ]);
     expect(repository.findAll).not.toHaveBeenCalled();
@@ -52,13 +52,13 @@ describe('ProductsService', () => {
           description: 'Mechanical keyboard',
           price: 79,
           imageUrl: 'https://cdn.example.com/keyboard.jpg',
-          createdAt: '2026-04-11T00:00:00.000Z'
+          createdAt: new Date('2026-04-11T00:00:00.000Z')
         }
       ]),
       findById: jest.fn(async () => null),
       create: jest.fn(async (input) => ({
         id: 'unused',
-        createdAt: '2026-04-11T00:00:00.000Z',
+        createdAt: new Date('2026-04-11T00:00:00.000Z'),
         ...input
       }))
     };
@@ -79,7 +79,7 @@ describe('ProductsService', () => {
         description: 'Mechanical keyboard',
         price: 79,
         imageUrl: 'https://cdn.example.com/keyboard.jpg',
-        createdAt: '2026-04-11T00:00:00.000Z'
+        createdAt: new Date('2026-04-11T00:00:00.000Z')
       }
     ]);
     expect(cache.set).toHaveBeenCalledWith('products:all', result, 3600);
@@ -89,7 +89,11 @@ describe('ProductsService', () => {
     const repository = {
       findAll: jest.fn(async () => []),
       findById: jest.fn(async () => null),
-      create: jest.fn(async (input) => ({ id: 'product-3', ...input }))
+      create: jest.fn(async (input) => ({
+        id: 'product-3',
+        createdAt: new Date('2026-04-11T00:00:00.000Z'),
+        ...input
+      }))
     };
     const cache: any = {
       get: jest.fn(async () => null),

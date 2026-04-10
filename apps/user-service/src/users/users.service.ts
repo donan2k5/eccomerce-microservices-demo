@@ -1,23 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'crypto';
 
 import type { UserEntity } from './user.entity';
+import { UsersRepository } from './users.repository';
 
 @Injectable()
 export class UsersService {
-  private readonly users = new Map<string, UserEntity>();
+  constructor(private readonly usersRepository: UsersRepository) {}
 
   async findByEmail(email: string): Promise<UserEntity | null> {
-    return Array.from(this.users.values()).find((user) => user.email === email) || null;
+    return this.usersRepository.findByEmail(email);
   }
 
   async createUser(input: Omit<UserEntity, 'id' | 'createdAt'>): Promise<UserEntity> {
-    const user: UserEntity = {
-      id: randomUUID(),
-      createdAt: new Date().toISOString(),
-      ...input
-    };
-    this.users.set(user.id, user);
-    return user;
+    return this.usersRepository.createUser(input);
   }
 }

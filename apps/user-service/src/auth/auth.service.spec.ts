@@ -4,7 +4,11 @@ describe('AuthService', () => {
   it('registers a user with a hashed password and returns a signed token', async () => {
     const users = {
       findByEmail: jest.fn(async () => null),
-      createUser: jest.fn(async (input) => ({ id: 'user-1', ...input }))
+      createUser: jest.fn(async (input) => ({
+        id: 'user-1',
+        createdAt: new Date('2026-04-11T00:00:00.000Z'),
+        ...input
+      }))
     };
     const hasher = {
       hash: jest.fn(async (value: string) => `hashed:${value}`),
@@ -44,7 +48,7 @@ describe('AuthService', () => {
         email: 'john@example.com',
         passwordHash: 'hashed:secret',
         name: 'John',
-        createdAt: '2026-04-11T00:00:00.000Z'
+        createdAt: new Date('2026-04-11T00:00:00.000Z')
       })),
       createUser: jest.fn()
     };
@@ -74,7 +78,7 @@ describe('AuthService', () => {
         email: 'john@example.com',
         passwordHash: 'hashed:secret',
         name: 'John',
-        createdAt: '2026-04-11T00:00:00.000Z'
+        createdAt: new Date('2026-04-11T00:00:00.000Z')
       })),
       createUser: jest.fn()
     };

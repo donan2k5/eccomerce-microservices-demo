@@ -1,0 +1,26 @@
+import { Injectable } from '@nestjs/common';
+import { Interval } from '@nestjs/schedule';
+
+import { SqsConsumerService, type BaseEvent } from '@shared';
+
+import { PaymentEventsConsumer } from './payment-events.consumer';
+
+@Injectable()
+export class PaymentQueuePollerService {
+  constructor(
+    private readonly sqsConsumerService: SqsConsumerService,
+    private readonly paymentEventsConsumer: PaymentEventsConsumer
+  ) {}
+
+  @Interval(5000)
+  async poll(): Promise<void> {
+    const queueUrl = process.env.SQS_PAYMENT_QUEUE_URL;
+    if (!queueUrl) {
+      return;
+    }
+
+    await this.sqsConsumerService.pollQueue(queueUrl, (event: BaseEvent) =>
+      this.paymentEventsConsumer.handle(event)
+    );
+  }
+}

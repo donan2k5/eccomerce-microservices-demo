@@ -1,10 +1,10 @@
 import { Controller, Get, Param } from '@nestjs/common';
 
-import { PaymentsService } from './payments.service';
+import { PaymentsApplicationService } from './payments.application.service';
 
 @Controller('payments')
 export class PaymentsController {
-  constructor(private readonly paymentsService: PaymentsService) {}
+  constructor(private readonly paymentsService: PaymentsApplicationService) {}
 
   @Get(':orderId')
   async getPaymentByOrderId(@Param('orderId') orderId: string) {

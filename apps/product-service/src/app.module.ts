@@ -1,22 +1,28 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { InMemoryProductsCache } from './products/products.cache';
+import { createTypeOrmOptions } from '@shared';
+
 import { ProductsController } from './products/products.controller';
-import { InMemoryProductsRepository } from './products/products.repository';
+import { ProductEntity } from './products/product.entity';
+import { ProductsRedisCache } from './products/products.redis-cache';
+import { ProductsRepository } from './products/products.repository';
 import { ProductsService } from './products/products.service';
 
 @Module({
+  imports: [
+    TypeOrmModule.forRoot(createTypeOrmOptions('products_db', [ProductEntity])),
+    TypeOrmModule.forFeature([ProductEntity])
+  ],
   controllers: [ProductsController],
   providers: [
-    InMemoryProductsRepository,
-    InMemoryProductsCache,
+    ProductsRepository,
+    ProductsRedisCache,
     {
       provide: ProductsService,
-      inject: [InMemoryProductsRepository, InMemoryProductsCache],
-      useFactory: (
-        repository: InMemoryProductsRepository,
-        cache: InMemoryProductsCache
-      ) => new ProductsService(repository, cache)
+      inject: [ProductsRepository, ProductsRedisCache],
+      useFactory: (repository: ProductsRepository, cache: ProductsRedisCache) =>
+        new ProductsService(repository, cache)
     }
   ]
 })

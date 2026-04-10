@@ -2,16 +2,16 @@ import { Module } from '@nestjs/common';
 
 import { CartController } from './cart/cart.controller';
 import { CartService } from './cart/cart.service';
-import { InMemoryCartStore } from './cart/cart.store';
+import { CartRedisStore } from './cart/cart.redis-store';
 
 @Module({
   controllers: [CartController],
   providers: [
-    InMemoryCartStore,
+    CartRedisStore,
     {
       provide: CartService,
-      inject: [InMemoryCartStore],
-      useFactory: (store: InMemoryCartStore) => new CartService(store)
+      inject: [CartRedisStore],
+      useFactory: (store: CartRedisStore) => new CartService(store)
     }
   ]
 })

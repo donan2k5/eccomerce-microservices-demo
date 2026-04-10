@@ -2,23 +2,19 @@ import { Injectable } from '@nestjs/common';
 
 import { EventType, type BaseEvent } from '@shared/events';
 
-import { InventoryService } from '../inventory/inventory.service';
-import { InventorySagaService } from '../saga/inventory-saga.service';
+import { InventoryApplicationService } from '../inventory/inventory.application.service';
 
 @Injectable()
 export class InventoryEventsConsumer {
-  constructor(
-    private readonly inventorySaga: InventorySagaService,
-    private readonly inventoryService: InventoryService
-  ) {}
+  constructor(private readonly inventoryApplicationService: InventoryApplicationService) {}
 
   async handle(event: BaseEvent): Promise<void> {
     switch (event.type) {
       case EventType.ORDER_CREATED:
-        await this.inventorySaga.handleOrderCreated(this.inventoryService, event as never);
+        await this.inventoryApplicationService.handleOrderCreated(event);
         return;
       case EventType.PAYMENT_FAILED:
-        await this.inventorySaga.handlePaymentFailed(this.inventoryService, event as never);
+        await this.inventoryApplicationService.handlePaymentFailed(event);
         return;
       default:
         return;

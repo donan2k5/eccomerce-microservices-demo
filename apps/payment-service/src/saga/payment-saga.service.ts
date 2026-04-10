@@ -17,7 +17,7 @@ interface InventoryReservedPayload {
 }
 
 export interface PaymentManager {
-  createPayment(input: Omit<PaymentRecord, 'id'>): Promise<PaymentRecord>;
+  createPayment(input: Omit<PaymentRecord, 'id' | 'createdAt'>): Promise<PaymentRecord>;
   saveOutbox(input: NewOutboxEntry): Promise<unknown>;
 }
 

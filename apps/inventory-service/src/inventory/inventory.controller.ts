@@ -1,10 +1,10 @@
 import { Body, Controller, Get, Param, Put } from '@nestjs/common';
 
-import { InventoryService } from './inventory.service';
+import { InventoryApplicationService } from './inventory.application.service';
 
 @Controller('inventory')
 export class InventoryController {
-  constructor(private readonly inventoryService: InventoryService) {}
+  constructor(private readonly inventoryService: InventoryApplicationService) {}
 
   @Get(':productId')
   async getInventory(@Param('productId') productId: string) {

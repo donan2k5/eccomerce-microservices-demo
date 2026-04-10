@@ -1,17 +1,25 @@
 import { Module } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 
-import { JwtStrategy } from '@shared/guards/jwt.strategy';
+import { createTypeOrmOptions, JwtStrategy } from '@shared';
 
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { UsersController } from './users/users.controller';
+import { UserEntity } from './users/user.entity';
+import { UsersRepository } from './users/users.repository';
 import { UsersService } from './users/users.service';
 
 @Module({
+  imports: [
+    TypeOrmModule.forRoot(createTypeOrmOptions('users_db', [UserEntity])),
+    TypeOrmModule.forFeature([UserEntity])
+  ],
   controllers: [AuthController, UsersController],
   providers: [
+    UsersRepository,
     UsersService,
     JwtStrategy,
     JwtService,

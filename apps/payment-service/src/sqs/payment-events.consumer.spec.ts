@@ -4,11 +4,10 @@ import { PaymentEventsConsumer } from './payment-events.consumer';
 
 describe('PaymentEventsConsumer', () => {
   it('routes INVENTORY_RESERVED to payment processing', async () => {
-    const saga = {
+    const applicationService = {
       handleInventoryReserved: jest.fn(async () => undefined)
     };
-    const paymentsService = {};
-    const consumer = new PaymentEventsConsumer(saga as any, paymentsService as any);
+    const consumer = new PaymentEventsConsumer(applicationService as any);
 
     await consumer.handle(
       createDomainEvent({
@@ -19,6 +18,6 @@ describe('PaymentEventsConsumer', () => {
       })
     );
 
-    expect(saga.handleInventoryReserved).toHaveBeenCalled();
+    expect(applicationService.handleInventoryReserved).toHaveBeenCalled();
   });
 });

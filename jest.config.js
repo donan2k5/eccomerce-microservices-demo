@@ -7,6 +7,7 @@ module.exports = {
     '^.+\\.ts$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.json' }]
   },
   moduleNameMapper: {
+    '^@shared$': '<rootDir>/libs/shared/src/index.ts',
     '^@shared/(.*)$': '<rootDir>/libs/shared/src/$1'
   },
   collectCoverageFrom: [

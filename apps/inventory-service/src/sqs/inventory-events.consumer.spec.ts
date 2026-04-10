@@ -4,12 +4,11 @@ import { InventoryEventsConsumer } from './inventory-events.consumer';
 
 describe('InventoryEventsConsumer', () => {
   it('routes ORDER_CREATED to reserve inventory', async () => {
-    const saga = {
+    const applicationService = {
       handleOrderCreated: jest.fn(async () => undefined),
       handlePaymentFailed: jest.fn(async () => undefined)
     };
-    const inventoryService = {};
-    const consumer = new InventoryEventsConsumer(saga as any, inventoryService as any);
+    const consumer = new InventoryEventsConsumer(applicationService as any);
 
     await consumer.handle(
       createDomainEvent({
@@ -20,16 +19,15 @@ describe('InventoryEventsConsumer', () => {
       })
     );
 
-    expect(saga.handleOrderCreated).toHaveBeenCalled();
+    expect(applicationService.handleOrderCreated).toHaveBeenCalled();
   });
 
   it('routes PAYMENT_FAILED to release inventory', async () => {
-    const saga = {
+    const applicationService = {
       handleOrderCreated: jest.fn(async () => undefined),
       handlePaymentFailed: jest.fn(async () => undefined)
     };
-    const inventoryService = {};
-    const consumer = new InventoryEventsConsumer(saga as any, inventoryService as any);
+    const consumer = new InventoryEventsConsumer(applicationService as any);
 
     await consumer.handle(
       createDomainEvent({
@@ -40,6 +38,6 @@ describe('InventoryEventsConsumer', () => {
       })
     );
 
-    expect(saga.handlePaymentFailed).toHaveBeenCalled();
+    expect(applicationService.handlePaymentFailed).toHaveBeenCalled();
   });
 });

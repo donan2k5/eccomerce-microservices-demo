@@ -16,6 +16,9 @@
     "skipLibCheck": true,
     "moduleResolution": "node",
     "paths": {
+      "@shared": [
+        "libs/shared/src/index"
+      ],
       "@shared/*": [
         "libs/shared/src/*"
       ]
