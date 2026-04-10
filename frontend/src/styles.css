@@ -1,0 +1,244 @@
+:root {
+  --bg: #f5f0e8;
+  --bg-panel: rgba(255, 252, 247, 0.82);
+  --surface: rgba(33, 26, 20, 0.9);
+  --ink: #221d18;
+  --muted: #66584b;
+  --line: rgba(49, 38, 28, 0.12);
+  --accent: #d85c36;
+  --accent-deep: #8b2f1c;
+  --success: #2f7f58;
+  --danger: #b23f2c;
+  --shadow: 0 24px 60px rgba(56, 42, 26, 0.16);
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(216, 92, 54, 0.12), transparent 28%),
+    radial-gradient(circle at right, rgba(46, 127, 88, 0.1), transparent 22%),
+    linear-gradient(180deg, #f7f3ec 0%, #efe7db 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: transparent;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.85rem 1.2rem;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  background: var(--accent-deep);
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+button.danger {
+  background: rgba(178, 63, 44, 0.12);
+  color: var(--danger);
+}
+
+input {
+  width: 100%;
+  padding: 0.95rem 1rem;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 1.5rem;
+  align-self: start;
+  background: var(--surface);
+  color: white;
+  border-radius: 28px;
+  padding: 1.6rem;
+  box-shadow: var(--shadow);
+}
+
+.brand-lockup h1,
+.hero-panel h1,
+.section-heading h2 {
+  margin: 0.35rem 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 28px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.hero-panel,
+.checkout-panel {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.lede {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.status-console,
+.token-box,
+.summary-card,
+.order-state {
+  margin-top: 1.25rem;
+  border-radius: 22px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.token-box code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.form-grid,
+.stack {
+  display: grid;
+  gap: 0.9rem;
+}
+
+label {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.section-heading.inline,
+.product-row,
+.line-item,
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.product-card {
+  overflow: hidden;
+  border-radius: 24px;
+  background: white;
+  border: 1px solid var(--line);
+}
+
+.product-media {
+  height: 180px;
+  background-size: cover;
+  background-position: center;
+  background-image:
+    linear-gradient(135deg, rgba(216, 92, 54, 0.24), rgba(34, 29, 24, 0.32)),
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.34), transparent 42%);
+}
+
+.product-copy {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+}
+
+.product-copy p,
+.line-item span {
+  color: var(--muted);
+}
+
+.line-item {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--line);
+}
+
+.status-pill {
+  width: fit-content;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  background: rgba(34, 29, 24, 0.08);
+}
+
+.status-confirmed {
+  background: rgba(47, 127, 88, 0.14);
+  color: var(--success);
+}
+
+.status-cancelled {
+  background: rgba(178, 63, 44, 0.14);
+  color: var(--danger);
+}
+
+@media (max-width: 960px) {
+  .shell,
+  .grid-two,
+  .hero-panel,
+  .checkout-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+  }
+}
