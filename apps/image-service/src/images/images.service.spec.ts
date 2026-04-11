@@ -5,7 +5,7 @@ describe('ImagesService', () => {
     const presigner = {
       signPut: jest.fn(async () => 'https://signed.example.com/upload')
     };
-    const service = new ImagesService(presigner, 'cdn.example.com');
+    const service = new ImagesService(presigner, 'https://cdn.example.com');
 
     const result = await service.createPresignedUpload({
       fileName: 'photo.png',
@@ -21,7 +21,7 @@ describe('ImagesService', () => {
     const presigner = {
       signPut: jest.fn(async () => 'https://signed.example.com/upload')
     };
-    const service = new ImagesService(presigner, 'cdn.example.com');
+    const service = new ImagesService(presigner, 'https://cdn.example.com');
 
     expect(service.getPublicUrl('uploads/example.jpg')).toBe(
       'https://cdn.example.com/uploads/example.jpg'

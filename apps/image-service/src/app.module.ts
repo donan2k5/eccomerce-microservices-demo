@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
+import { createAwsClientConfig } from '@shared';
+
 import { ImagesController } from './images/images.controller';
 import { ImagesService } from './images/images.service';
 
@@ -10,10 +12,7 @@ import { ImagesService } from './images/images.service';
   providers: [
     {
       provide: S3Client,
-      useFactory: () =>
-        new S3Client({
-          region: process.env.AWS_REGION
-        })
+      useFactory: () => new S3Client(createAwsClientConfig())
     },
     {
       provide: ImagesService,
@@ -32,7 +31,10 @@ import { ImagesService } from './images/images.service';
                 { expiresIn: 300 }
               )
           },
-          process.env.CLOUDFRONT_DOMAIN || 'localhost'
+          process.env.PUBLIC_ASSET_BASE_URL ||
+            (process.env.CLOUDFRONT_DOMAIN
+              ? `https://${process.env.CLOUDFRONT_DOMAIN}`
+              : 'http://localhost:4566')
         )
     }
   ]

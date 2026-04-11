@@ -8,7 +8,7 @@ export interface UploadSignerPort {
 export class ImagesService {
   constructor(
     private readonly presigner: UploadSignerPort,
-    private readonly cloudFrontDomain: string
+    private readonly publicAssetBaseUrl: string
   ) {}
 
   async createPresignedUpload(input: { fileName: string; contentType: string }) {
@@ -20,6 +20,6 @@ export class ImagesService {
   }
 
   getPublicUrl(key: string): string {
-    return `https://${this.cloudFrontDomain}/${key}`;
+    return `${this.publicAssetBaseUrl.replace(/\/$/, '')}/${key}`;
   }
 }

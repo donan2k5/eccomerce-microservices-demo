@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { SQSClient } from '@aws-sdk/client-sqs';
 
+import { createAwsClientConfig } from '../aws/aws-client.config';
 import { AwsSqsReceiverService } from './aws-sqs-receiver.service';
 import { SqsPublisherService } from './sqs-publisher.service';
 
@@ -8,10 +9,7 @@ import { SqsPublisherService } from './sqs-publisher.service';
   providers: [
     {
       provide: SQSClient,
-      useFactory: () =>
-        new SQSClient({
-          region: process.env.AWS_REGION
-        })
+      useFactory: () => new SQSClient(createAwsClientConfig())
     },
     AwsSqsReceiverService,
     SqsPublisherService

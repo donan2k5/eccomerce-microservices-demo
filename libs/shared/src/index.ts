@@ -1,3 +1,4 @@
+export * from './aws/aws-client.config';
 export * from './database/typeorm.config';
 export * from './events';
 export * from './guards/jwt-auth.guard';
