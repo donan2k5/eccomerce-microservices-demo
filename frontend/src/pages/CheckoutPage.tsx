@@ -1,6 +1,7 @@
 type CheckoutPageProps = {
   onCheckout: () => void;
   isBusy: boolean;
+  canCheckout?: boolean;
 };
 
 export function CheckoutPage(props: CheckoutPageProps) {
@@ -14,7 +15,7 @@ export function CheckoutPage(props: CheckoutPageProps) {
           inventory reservation and payment processing.
         </p>
       </div>
-      <button onClick={props.onCheckout} disabled={props.isBusy}>
+      <button onClick={props.onCheckout} disabled={props.isBusy || props.canCheckout === false}>
         {props.isBusy ? 'Processing...' : 'Checkout Cart'}
       </button>
     </section>

@@ -25,6 +25,7 @@ export function ProductsPage(props: ProductsPageProps) {
         </button>
       </div>
       <div className="product-grid">
+        {props.products.length === 0 ? <p className="lede">No products returned yet.</p> : null}
         {props.products.map((product) => (
           <article className="product-card" key={product.id}>
             <div className="product-media" style={{ backgroundImage: `url(${product.imageUrl})` }} />

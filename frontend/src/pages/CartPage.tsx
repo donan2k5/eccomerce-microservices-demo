@@ -32,6 +32,7 @@ export function CartPage(props: CartPageProps) {
         </div>
       </div>
       <div className="stack">
+        {props.items.length === 0 ? <p className="lede">No items in cart yet.</p> : null}
         {props.items.map((item) => (
           <div className="line-item" key={item.productId}>
             <div>
