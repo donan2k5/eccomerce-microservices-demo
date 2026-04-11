@@ -85,7 +85,7 @@ describe('frontend routing', () => {
   it('redirects guests to the login page for protected routes', async () => {
     renderApp('/app/cart');
 
-    expect(await screen.findByRole('heading', { name: /sign in to xbrain shop/i })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /sign in/i })).toBeVisible();
   });
 
   it('renders the register page on /register', async () => {

@@ -74,7 +74,7 @@ export function AppProvider(props: AppProviderProps) {
       name: persisted.auth?.name ?? '',
       email: persisted.auth?.email ?? '',
       password: '',
-      token: '',
+      token: persisted.auth?.token ?? '',
       userId: persisted.auth?.userId ?? ''
     };
   });
@@ -87,13 +87,13 @@ export function AppProvider(props: AppProviderProps) {
   const [message, setMessage] = useState('System ready.');
   const [error, setError] = useState('');
 
-  // Persist non-sensitive auth fields
+  // Persist auth fields (token included so session survives page refresh)
   useEffect(() => {
     writeClientState({
-      auth: { name: auth.name, email: auth.email, userId: auth.userId },
+      auth: { name: auth.name, email: auth.email, userId: auth.userId, token: auth.token },
       latestOrderId
     });
-  }, [auth.email, auth.name, auth.userId, latestOrderId]);
+  }, [auth.email, auth.name, auth.userId, auth.token, latestOrderId]);
 
   // Keep axios auth header in sync
   useEffect(() => { setAccessToken(auth.token); }, [auth.token]);
@@ -224,7 +224,7 @@ export function AppProvider(props: AppProviderProps) {
       const createdOrder: OrderView = {
         id: res.data.orderId,
         userId,
-        total: cartItems.reduce((s, i) => s + i.price * i.quantity, 0),
+        total: cartItems.reduce((s, i) => s + Number(i.price) * i.quantity, 0),
         status: res.data.status
       };
       setOrder(createdOrder);

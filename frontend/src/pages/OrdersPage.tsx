@@ -1,156 +1,188 @@
 export type OrderView = {
   id: string;
   userId: string;
-  total: number;
+  total: number | string;
   status: string;
 };
 
-type TimelineStep = {
-  key: string;
-  label: string;
-  icon: React.ReactNode;
-};
-
-const STEPS: TimelineStep[] = [
-  {
-    key: 'PENDING',
-    label: 'Order\nPlaced',
-    icon: (
-      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-      </svg>
-    )
-  },
-  {
-    key: 'INVENTORY_RESERVING',
-    label: 'Inventory\nCheck',
-    icon: (
-      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10" />
-      </svg>
-    )
-  },
-  {
-    key: 'PAYMENT_PROCESSING',
-    label: 'Payment\nProcessing',
-    icon: (
-      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-      </svg>
-    )
-  },
-  {
-    key: 'CONFIRMED',
-    label: 'Confirmed',
-    icon: (
-      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-      </svg>
-    )
-  }
-];
-
-const STATUS_ORDER: Record<string, number> = {
-  PENDING: 0,
-  INVENTORY_RESERVING: 1,
-  PAYMENT_PROCESSING: 2,
-  CONFIRMED: 3,
-  CANCELLED: 3
-};
-
-function getStepState(stepKey: string, status: string): 'done' | 'active' | 'idle' | 'cancelled' {
-  const stepIdx = STATUS_ORDER[stepKey] ?? 0;
-  const currentIdx = STATUS_ORDER[status] ?? 0;
-  const isCancelled = status === 'CANCELLED';
-
-  if (isCancelled) {
-    if (stepKey === 'CONFIRMED') return 'cancelled';
-    if (stepIdx < currentIdx) return 'done';
-    if (stepIdx === currentIdx) return 'cancelled';
-    return 'idle';
-  }
-
-  if (stepIdx < currentIdx) return 'done';
-  if (stepIdx === currentIdx) return 'active';
-  return 'idle';
-}
-
 type OrdersPageProps = {
-  order?: OrderView | null;
+  order: OrderView | null;
   onRefresh: () => void;
 };
 
+type StepState = 'done' | 'active' | 'idle' | 'cancelled';
+
+function getStepState(status: string, stepKey: string): StepState {
+  const order: Record<string, number> = {
+    PENDING: 0,
+    INVENTORY_RESERVING: 1,
+    PAYMENT_PROCESSING: 2,
+    CONFIRMED: 3,
+    CANCELLED: 3,
+  };
+  const stepIndex: Record<string, number> = {
+    PENDING: 0,
+    INVENTORY_RESERVING: 1,
+    PAYMENT_PROCESSING: 2,
+    COMPLETED: 3,
+  };
+
+  const cur = order[status.toUpperCase()] ?? 0;
+  const idx = stepIndex[stepKey] ?? 0;
+
+  if (status.toUpperCase() === 'CANCELLED') {
+    if (idx < cur) return 'done';
+    if (idx === cur) return 'cancelled';
+    return 'idle';
+  }
+  if (idx < cur) return 'done';
+  if (idx === cur) return 'active';
+  return 'idle';
+}
+
+function DoneIcon() {
+  return (
+    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+    </svg>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <circle cx="12" cy="12" r="10" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" />
+    </svg>
+  );
+}
+
+const STEPS = [
+  {
+    key: 'PENDING',
+    label: 'Order Placed',
+    desc: 'Order created and submitted to the saga.',
+  },
+  {
+    key: 'INVENTORY_RESERVING',
+    label: 'Inventory Check',
+    desc: 'inventory-service reserving stock via SQS.',
+  },
+  {
+    key: 'PAYMENT_PROCESSING',
+    label: 'Payment Processing',
+    desc: 'payment-service processing payment (mock).',
+  },
+  {
+    key: 'COMPLETED',
+    label: 'Order Confirmed',
+    desc: 'All saga steps completed successfully.',
+  },
+];
+
+function stepIcon(state: StepState) {
+  if (state === 'done') return <DoneIcon />;
+  if (state === 'cancelled') return <XIcon />;
+  if (state === 'active') return <ClockIcon />;
+  return null;
+}
+
 export function OrdersPage(props: OrdersPageProps) {
-  const { order } = props;
+  const { order, onRefresh } = props;
+
+  const statusNorm = order?.status?.toUpperCase() ?? '';
+  const isCancelled = statusNorm === 'CANCELLED';
+
+  function chipClass() {
+    if (!order) return '';
+    const map: Record<string, string> = {
+      PENDING: 'chip chip-pending',
+      INVENTORY_RESERVING: 'chip chip-processing',
+      PAYMENT_PROCESSING: 'chip chip-processing',
+      CONFIRMED: 'chip chip-confirmed',
+      CANCELLED: 'chip chip-cancelled',
+    };
+    return map[statusNorm] ?? 'chip chip-pending';
+  }
 
   return (
-    <div className="page-stack">
-      <div className="section-header">
-        <h2>Order Status</h2>
-        <div className="section-header-rule" />
-        <button
-          className="btn btn-ghost btn-sm"
-          onClick={props.onRefresh}
-          disabled={!order}
-          aria-label="Refresh order status"
-        >
+    <div style={{ display: 'grid', gap: '1.5rem' }}>
+      <div className="orders-header">
+        <h1>Order Tracking</h1>
+        <button className="btn btn-ghost btn-sm" onClick={onRefresh} aria-label="Refresh order status">
           <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          Poll
+          Refresh
         </button>
       </div>
 
-      {order ? (
+      {!order ? (
+        <div className="orders-empty">
+          <svg width="64" height="64" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <p style={{ fontWeight: 600, marginBottom: '0.25rem' }}>No order to display</p>
+          <p style={{ fontSize: '0.85rem' }}>Place an order to see its saga status here.</p>
+        </div>
+      ) : (
         <div className="order-card">
+          {/* Header */}
           <div className="order-card-header">
-            <div className="order-id">
-              Order <strong>#{order.id.slice(0, 8).toUpperCase()}…</strong>
+            <div>
+              <div className="order-id-label">Order ID</div>
+              <div className="order-id-value">{order.id}</div>
             </div>
-            <span className={`status-pill status-${order.status.toLowerCase()}`}>
-              {order.status.replace(/_/g, ' ')}
-            </span>
+            <div className={chipClass()}>
+              {order.status}
+            </div>
           </div>
 
-          {/* Timeline */}
-          <div className="order-timeline">
+          {/* Saga Timeline */}
+          <div className="saga-timeline">
             {STEPS.map((step) => {
-              const state = getStepState(step.key, order.status);
+              const state = getStepState(order.status, step.key);
               return (
                 <div key={step.key} className={`timeline-step ${state}`}>
-                  <div className="timeline-dot">{step.icon}</div>
-                  <div className="timeline-label">{step.label}</div>
+                  <div className="timeline-dot">
+                    {stepIcon(state)}
+                  </div>
+                  <div className="timeline-content">
+                    <div className="timeline-label">{step.label}</div>
+                    <div className="timeline-desc">{step.desc}</div>
+                    {state === 'cancelled' && isCancelled && (
+                      <div className="timeline-desc" style={{ color: 'var(--danger)', fontWeight: 600, marginTop: '0.25rem' }}>
+                        Saga compensated — order cancelled.
+                      </div>
+                    )}
+                  </div>
                 </div>
               );
             })}
           </div>
 
-          {/* Meta */}
+          {/* Meta footer */}
           <div className="order-meta">
-            <div className="order-meta-item">
-              <span className="order-meta-label">Order ID</span>
-              <span className="order-meta-value" style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}>
-                {order.id}
-              </span>
+            <div>
+              <div className="order-meta-label">User ID</div>
+              <div className="order-meta-value" style={{ fontFamily: 'monospace', fontSize: '0.8rem' }}>
+                {order.userId}
+              </div>
             </div>
-            <div className="order-meta-item">
-              <span className="order-meta-label">Total</span>
-              <span className="order-meta-value amount">${order.total.toFixed(2)}</span>
+            <div style={{ textAlign: 'right' }}>
+              <div className="order-meta-label">Order Total</div>
+              <div className="order-meta-value price">
+                ${Number(order.total).toFixed(2)}
+              </div>
             </div>
-            <div className="order-meta-item">
-              <span className="order-meta-label">Customer</span>
-              <span className="order-meta-value">{order.userId}</span>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="order-card">
-          <div className="order-empty">
-            <svg width="52" height="52" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1} style={{ margin: '0 auto 0.75rem', display: 'block', opacity: 0.25 }}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-            <p style={{ fontWeight: 600, marginBottom: '0.25rem' }}>No order yet</p>
-            <p style={{ fontSize: '0.85rem', color: 'var(--ink-3)' }}>Complete a checkout to see your order status here.</p>
           </div>
         </div>
       )}

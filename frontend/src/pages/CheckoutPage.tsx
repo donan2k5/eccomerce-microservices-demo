@@ -1,14 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { CartItemView } from './CartPage';
 
-function ItemIcon() {
-  return (
-    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10" />
-    </svg>
-  );
-}
-
 type CheckoutPageProps = {
   cartItems: CartItemView[];
   onCheckout: () => void;
@@ -16,92 +8,90 @@ type CheckoutPageProps = {
 };
 
 export function CheckoutPage(props: CheckoutPageProps) {
-  const total = props.cartItems.reduce((s, i) => s + i.price * i.quantity, 0);
+  const total = props.cartItems.reduce((s, i) => s + Number(i.price) * i.quantity, 0);
   const canCheckout = props.cartItems.length > 0;
 
   return (
-    <div className="page-stack">
-      <div className="section-header">
-        <h2>Checkout</h2>
-        <div className="section-header-rule" />
+    <div style={{ display: 'grid', gap: '1.25rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+        <h1 style={{ fontFamily: 'Rubik, sans-serif', fontSize: '1.375rem', fontWeight: 700 }}>Checkout</h1>
+        <Link className="btn btn-ghost btn-sm" to="/app/cart">← Back to Cart</Link>
       </div>
 
       <div className="checkout-layout">
-        {/* Left: items */}
-        <div className="section-card">
-          <div className="section-card-header">
-            <div className="step-dot">1</div>
-            <h3>Review Your Items</h3>
+        {/* Left: items review */}
+        <div className="checkout-items-card">
+          <div className="checkout-card-header">
+            <div className="step-number">1</div>
+            <h2>Review Your Items</h2>
           </div>
-          <div className="section-card-body">
-            {canCheckout ? (
-              <div className="checkout-items">
-                {props.cartItems.map((item) => (
-                  <div className="checkout-item" key={item.productId}>
-                    <div className="checkout-item-img">
-                      <ItemIcon />
-                    </div>
-                    <div className="checkout-item-name">{item.name}</div>
-                    <div className="checkout-item-qty">x{item.quantity}</div>
-                    <div className="checkout-item-price">
-                      ${(item.price * item.quantity).toFixed(2)}
-                    </div>
+
+          {props.cartItems.length === 0 ? (
+            <div className="checkout-empty">
+              <p style={{ marginBottom: '0.875rem' }}>Your cart is empty.</p>
+              <Link className="btn btn-outline btn-sm" to="/app/products">Browse Products</Link>
+            </div>
+          ) : (
+            <div>
+              {props.cartItems.map((item) => (
+                <div className="checkout-item" key={item.productId}>
+                  <div className="checkout-item-thumb">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10" />
+                    </svg>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="checkout-empty">
-                <p>Your cart is empty.</p>
-                <Link className="btn btn-outline btn-sm" to="/app/products" style={{ marginTop: '0.75rem', display: 'inline-flex' }}>
-                  Browse Products
-                </Link>
-              </div>
-            )}
-          </div>
+                  <div className="checkout-item-name">{item.name}</div>
+                  <div className="checkout-item-qty">× {item.quantity}</div>
+                  <div className="checkout-item-price">
+                    ${(Number(item.price) * item.quantity).toFixed(2)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Right: summary + confirm */}
+        {/* Right: summary + place order */}
         <div>
-          <div className="order-summary">
-            <div className="order-summary-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <div className="step-dot">2</div>
-                <span>Order Summary</span>
-              </div>
+          <div className="order-summary-card">
+            <div className="checkout-card-header">
+              <div className="step-number">2</div>
+              <h2>Order Summary</h2>
             </div>
-            <div className="order-summary-body">
+            <div className="order-summary-lines">
               <div className="summary-line">
                 <span>Items ({props.cartItems.reduce((s, i) => s + i.quantity, 0)})</span>
                 <span>${total.toFixed(2)}</span>
               </div>
               <div className="summary-line">
                 <span>Shipping</span>
-                <span style={{ color: 'var(--success)', fontWeight: 600 }}>FREE</span>
+                <span className="summary-free">FREE</span>
               </div>
               <div className="summary-line">
                 <span>Payment</span>
-                <span style={{ color: 'var(--info)' }}>Auto (Saga)</span>
+                <span style={{ color: 'var(--info)', fontWeight: 600, fontSize: '0.8rem' }}>Auto (Saga)</span>
               </div>
               <div className="summary-line total">
                 <span>Order Total</span>
-                <span className="amount">${total.toFixed(2)}</span>
+                <span className="summary-amount">${total.toFixed(2)}</span>
               </div>
             </div>
+
             <div className="order-summary-footer">
               <button
-                className="btn btn-primary btn-full btn-lg"
+                className={`btn btn-primary btn-full btn-lg${props.isBusy ? ' btn-loading' : ''}`}
                 onClick={props.onCheckout}
                 disabled={props.isBusy || !canCheckout}
               >
-                {props.isBusy ? (
-                  <>Processing order...</>
-                ) : (
-                  <>Place Order (${total.toFixed(2)})</>
-                )}
+                {props.isBusy ? '' : <>Place Order (${total.toFixed(2)})</>}
               </button>
 
-              <div style={{ fontSize: '0.78rem', color: 'var(--ink-3)', textAlign: 'center', marginTop: '0.5rem', lineHeight: 1.5 }}>
-                By placing your order, inventory will be reserved and payment processed via distributed saga choreography.
+              {/* Trust note */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', justifyContent: 'center', marginTop: '0.5rem' }}>
+                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="var(--success)" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                <span style={{ fontSize: '0.75rem', color: 'var(--gray-500)' }}>Secured by Saga Choreography</span>
               </div>
             </div>
           </div>
