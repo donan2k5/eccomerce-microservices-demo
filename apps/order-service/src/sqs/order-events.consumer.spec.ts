@@ -12,7 +12,7 @@ describe('OrderEventsConsumer', () => {
     const repository = {
       updateStatus: jest.fn(async () => undefined)
     };
-    const consumer = new OrderEventsConsumer(saga as any, repository);
+    const consumer = new OrderEventsConsumer(saga as any, repository as any);
 
     await consumer.handle(
       createDomainEvent({
@@ -35,7 +35,7 @@ describe('OrderEventsConsumer', () => {
     const repository = {
       updateStatus: jest.fn(async () => undefined)
     };
-    const consumer = new OrderEventsConsumer(saga as any, repository);
+    const consumer = new OrderEventsConsumer(saga as any, repository as any);
 
     await consumer.handle(
       createDomainEvent({

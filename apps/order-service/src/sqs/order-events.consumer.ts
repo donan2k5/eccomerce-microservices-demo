@@ -2,13 +2,14 @@ import { Injectable } from '@nestjs/common';
 
 import { EventType, type BaseEvent } from '@shared/events';
 
-import { OrderSagaService, type OrderStatusRepository } from '../saga/order-saga.service';
+import { OrdersStatusRepository } from '../orders/orders.persistence';
+import { OrderSagaService } from '../saga/order-saga.service';
 
 @Injectable()
 export class OrderEventsConsumer {
   constructor(
     private readonly orderSaga: OrderSagaService,
-    private readonly orderStore: OrderStatusRepository
+    private readonly orderStore: OrdersStatusRepository
   ) {}
 
   async handle(event: BaseEvent): Promise<void> {

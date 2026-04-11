@@ -5,6 +5,16 @@
   "description": "Ecommerce microservices with NestJS, saga choreography, and transactional outbox.",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "start:user": "node -r ts-node/register -r tsconfig-paths/register apps/user-service/src/main.ts",
+    "start:product": "node -r ts-node/register -r tsconfig-paths/register apps/product-service/src/main.ts",
+    "start:cart": "node -r ts-node/register -r tsconfig-paths/register apps/cart-service/src/main.ts",
+    "start:order": "node -r ts-node/register -r tsconfig-paths/register apps/order-service/src/main.ts",
+    "start:inventory": "node -r ts-node/register -r tsconfig-paths/register apps/inventory-service/src/main.ts",
+    "start:payment": "node -r ts-node/register -r tsconfig-paths/register apps/payment-service/src/main.ts",
+    "start:image": "node -r ts-node/register -r tsconfig-paths/register apps/image-service/src/main.ts",
+    "local:bootstrap": "powershell -ExecutionPolicy Bypass -File ./scripts/bootstrap-localstack.ps1",
+    "local:start": "powershell -ExecutionPolicy Bypass -File ./scripts/start-local-dev.ps1",
+    "local:stop": "powershell -ExecutionPolicy Bypass -File ./scripts/stop-local-dev.ps1",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage"
@@ -49,6 +59,7 @@
     "react-dom": "^19.2.0",
     "ts-jest": "^29.4.4",
     "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
     "typescript": "^5.9.3",
     "vite": "^7.1.9"
   }
