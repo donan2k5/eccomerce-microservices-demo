@@ -4,6 +4,7 @@ type LoginPageProps = {
   email: string;
   password: string;
   isBusy?: boolean;
+  error?: string;
   onEmailChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
   onSubmit: () => void;
@@ -57,6 +58,15 @@ export function LoginPage(props: LoginPageProps) {
               onChange={(e) => props.onPasswordChange(e.target.value)}
             />
           </div>
+
+            {props.error && (
+            <div className="alert alert-error" role="alert">
+              <svg className="alert-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <circle cx="12" cy="12" r="10" /><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01" />
+              </svg>
+              {props.error}
+            </div>
+          )}
 
           <div className="auth-submit">
             <button

@@ -30,11 +30,13 @@ type AppStateContextValue = {
   auth: AuthState;
   busy: boolean;
   cartItems: CartItemView[];
+  error: string;
   isAuthenticated: boolean;
   latestOrderId: string;
   message: string;
   order: OrderView | null;
   products: ProductView[];
+  clearError: () => void;
   setAuthField: (field: AuthField, value: string) => void;
   register: () => Promise<boolean>;
   login: () => Promise<boolean>;
@@ -83,6 +85,7 @@ export function AppProvider(props: AppProviderProps) {
   const [latestOrderId, setLatestOrderId] = useState(() => readClientState().latestOrderId ?? '');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('System ready.');
+  const [error, setError] = useState('');
 
   // Persist non-sensitive auth fields
   useEffect(() => {
@@ -95,11 +98,16 @@ export function AppProvider(props: AppProviderProps) {
   // Keep axios auth header in sync
   useEffect(() => { setAccessToken(auth.token); }, [auth.token]);
 
+  function clearError() { setError(''); }
+
   async function runSafely<T>(action: () => Promise<T>, fallback: T): Promise<T> {
     try {
+      setError('');
       return await action();
-    } catch (error) {
-      setMessage(createApiError(error).message);
+    } catch (err) {
+      const msg = createApiError(err).message;
+      setMessage(msg);
+      setError(msg);
       return fallback;
     }
   }
@@ -240,6 +248,7 @@ export function AppProvider(props: AppProviderProps) {
     <AppStateContext.Provider
       value={{
         auth, busy, cartItems,
+        error, clearError,
         isAuthenticated: Boolean(auth.token),
         latestOrderId, message, order, products,
         setAuthField, register, login, logout,

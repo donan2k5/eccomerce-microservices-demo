@@ -139,12 +139,38 @@ function AppHeader() {
   );
 }
 
+/* ── Error Toast ───────────────────────────────────────────── */
+function ErrorToast() {
+  const { error, clearError } = useAppState();
+
+  // Auto-dismiss after 4 s
+  useEffect(() => {
+    if (!error) return;
+    const id = setTimeout(clearError, 4000);
+    return () => clearTimeout(id);
+  }, [error]);
+
+  if (!error) return null;
+
+  return (
+    <div className="toast toast-error" role="alert" aria-live="assertive">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ flexShrink: 0 }}>
+        <circle cx="12" cy="12" r="10" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01" />
+      </svg>
+      <span>{error}</span>
+      <button className="toast-close" onClick={clearError} aria-label="Dismiss">×</button>
+    </div>
+  );
+}
+
 /* ── Shells ────────────────────────────────────────────────── */
 function PublicShell() {
   return (
     <div className="public-shell">
       <PublicHeader />
       <Outlet />
+      <ErrorToast />
     </div>
   );
 }
@@ -156,6 +182,7 @@ function AppShell() {
       <div className="page-content">
         <Outlet />
       </div>
+      <ErrorToast />
     </>
   );
 }
@@ -228,7 +255,7 @@ function PublicHomeRoute() {
 
 /* ── Auth Routes ───────────────────────────────────────────── */
 function LoginRoute() {
-  const { auth, busy, setAuthField, login } = useAppState();
+  const { auth, busy, error, clearError, setAuthField, login } = useAppState();
   const navigate = useNavigate();
 
   async function handleSubmit() {
@@ -241,15 +268,16 @@ function LoginRoute() {
       email={auth.email}
       password={auth.password}
       isBusy={busy}
-      onEmailChange={(v) => setAuthField('email', v)}
-      onPasswordChange={(v) => setAuthField('password', v)}
+      error={error}
+      onEmailChange={(v) => { clearError(); setAuthField('email', v); }}
+      onPasswordChange={(v) => { clearError(); setAuthField('password', v); }}
       onSubmit={() => void handleSubmit()}
     />
   );
 }
 
 function RegisterRoute() {
-  const { auth, busy, setAuthField, register } = useAppState();
+  const { auth, busy, error, clearError, setAuthField, register } = useAppState();
   const navigate = useNavigate();
 
   async function handleSubmit() {
@@ -263,9 +291,10 @@ function RegisterRoute() {
       email={auth.email}
       password={auth.password}
       isBusy={busy}
-      onNameChange={(v) => setAuthField('name', v)}
-      onEmailChange={(v) => setAuthField('email', v)}
-      onPasswordChange={(v) => setAuthField('password', v)}
+      error={error}
+      onNameChange={(v) => { clearError(); setAuthField('name', v); }}
+      onEmailChange={(v) => { clearError(); setAuthField('email', v); }}
+      onPasswordChange={(v) => { clearError(); setAuthField('password', v); }}
       onSubmit={() => void handleSubmit()}
     />
   );
