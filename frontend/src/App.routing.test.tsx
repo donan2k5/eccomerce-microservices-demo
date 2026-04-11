@@ -6,11 +6,13 @@ import { AppProvider } from './state/AppState';
 import { AppRoutes } from './App';
 
 vi.mock('./services/api', () => ({
+  createApiError: vi.fn((error) => error),
   cartApi: {
     get: vi.fn().mockResolvedValue({ data: [] }),
     post: vi.fn().mockResolvedValue({ data: {} }),
     delete: vi.fn().mockResolvedValue({ data: {} })
   },
+  formatTokenPreview: vi.fn((token: string) => (token ? 'mocked-token' : 'No active token')),
   orderApi: {
     get: vi.fn().mockResolvedValue({
       data: {
@@ -46,12 +48,20 @@ vi.mock('./services/api', () => ({
         accessToken: 'token-123'
       }
     })
-  }
+  },
+  setAccessToken: vi.fn()
 }));
 
-function renderApp(path: string) {
+function renderApp(path: string, initialAuthToken = '') {
   return render(
-    <AppProvider>
+    <AppProvider
+      initialAuth={{
+        name: 'Demo User',
+        email: 'john@example.com',
+        password: 'secret',
+        token: initialAuthToken
+      }}
+    >
       <MemoryRouter initialEntries={[path]}>
         <AppRoutes />
       </MemoryRouter>
@@ -78,19 +88,7 @@ describe('frontend routing', () => {
   });
 
   it('renders product catalog on /products when authenticated', async () => {
-    window.localStorage.setItem(
-      'xbrain-state',
-      JSON.stringify({
-        auth: {
-          name: 'Demo User',
-          email: 'john@example.com',
-          password: 'secret',
-          token: 'token-123'
-        }
-      })
-    );
-
-    renderApp('/products');
+    renderApp('/products', 'token-123');
 
     expect(await screen.findByRole('heading', { name: /^Products$/i })).toBeVisible();
     expect(await screen.findByText('SQS Sneakers')).toBeVisible();

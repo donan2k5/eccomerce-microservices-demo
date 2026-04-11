@@ -1,19 +1,14 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 
 import { OrdersApplicationService } from './orders.application.service';
+import { CheckoutDto } from './order.dto';
 
 @Controller('orders')
 export class OrdersController {
   constructor(private readonly ordersApplicationService: OrdersApplicationService) {}
 
   @Post('checkout')
-  async checkout(
-    @Body()
-    body: {
-      userId: string;
-      items: Array<{ productId: string; quantity: number; price: number; name: string }>;
-    }
-  ) {
+  async checkout(@Body() body: CheckoutDto) {
     return this.ordersApplicationService.checkout(body);
   }
 

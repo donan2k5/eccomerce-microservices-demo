@@ -27,7 +27,16 @@ export class TypeOrmOutboxRepository implements OutboxRelayRepository {
   async markPublished(id: string): Promise<void> {
     await this.outboxRepository.update(id, {
       status: OutboxStatus.PUBLISHED,
+      attempts: 0,
+      lastError: null,
       publishedAt: new Date()
+    });
+  }
+
+  async recordAttempt(id: string, attempts: number, reason: string): Promise<void> {
+    await this.outboxRepository.update(id, {
+      attempts,
+      lastError: reason
     });
   }
 

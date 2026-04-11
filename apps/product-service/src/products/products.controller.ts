@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 
 import { ProductsService } from './products.service';
+import { CreateProductDto } from './product.dto';
 
 @Controller('products')
 export class ProductsController {
@@ -17,9 +18,7 @@ export class ProductsController {
   }
 
   @Post()
-  async createProduct(
-    @Body() body: { name: string; description: string; price: number; imageUrl: string }
-  ) {
+  async createProduct(@Body() body: CreateProductDto) {
     return this.productsService.createProduct(body);
   }
 }

@@ -29,6 +29,7 @@ describe('OutboxRelayService', () => {
         }
       ]),
       markPublished: jest.fn(async () => undefined),
+      recordAttempt: jest.fn(async () => undefined),
       markFailed: jest.fn(async () => undefined)
     };
     const publisher = {
@@ -68,6 +69,7 @@ describe('OutboxRelayService', () => {
         }
       ]),
       markPublished: jest.fn(async () => undefined),
+      recordAttempt: jest.fn(async () => undefined),
       markFailed: jest.fn(async () => undefined)
     };
     const publisher = {
@@ -81,6 +83,40 @@ describe('OutboxRelayService', () => {
     await relay.flushPending();
 
     expect(repository.markFailed).toHaveBeenCalledWith('outbox-2', 3, 'SQS unavailable');
+    expect(repository.markPublished).not.toHaveBeenCalled();
+  });
+
+  it('records a retry attempt without failing the outbox entry before the third error', async () => {
+    const repository = {
+      getPending: jest.fn(async () => [
+        {
+          id: 'outbox-3',
+          eventType: EventType.ORDER_CREATED,
+          payload: createDomainEvent({
+            id: 'order-created-2',
+            type: EventType.ORDER_CREATED,
+            aggregateId: 'order-3',
+            payload: { orderId: 'order-3' }
+          }),
+          attempts: 0
+        }
+      ]),
+      markPublished: jest.fn(async () => undefined),
+      markFailed: jest.fn(async () => undefined),
+      recordAttempt: jest.fn(async () => undefined)
+    };
+    const publisher = {
+      send: jest.fn(async () => {
+        throw new Error('temporary outage');
+      })
+    };
+
+    const relay = new TestOutboxRelayService(repository as never, publisher);
+
+    await relay.flushPending();
+
+    expect(repository.recordAttempt).toHaveBeenCalledWith('outbox-3', 1, 'temporary outage');
+    expect(repository.markFailed).not.toHaveBeenCalled();
     expect(repository.markPublished).not.toHaveBeenCalled();
   });
 });

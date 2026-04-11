@@ -1,10 +1,5 @@
-import { NestFactory } from '@nestjs/core';
+import { bootstrapHttpApp } from '@shared';
 
 import { AppModule } from './app.module';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT || 3006);
-}
-
-bootstrap();
+bootstrapHttpApp(AppModule, parseInt(process.env.PORT || '3006', 10));

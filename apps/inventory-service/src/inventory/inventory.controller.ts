@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Put } from '@nestjs/common';
 
 import { InventoryApplicationService } from './inventory.application.service';
+import { SetInventoryDto } from './inventory.dto';
 
 @Controller('inventory')
 export class InventoryController {
@@ -12,7 +13,7 @@ export class InventoryController {
   }
 
   @Put(':productId')
-  async setInventory(@Param('productId') productId: string, @Body() body: { quantity: number }) {
+  async setInventory(@Param('productId') productId: string, @Body() body: SetInventoryDto) {
     return this.inventoryService.setInventory(productId, body.quantity);
   }
 }

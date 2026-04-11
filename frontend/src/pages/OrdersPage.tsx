@@ -18,7 +18,7 @@ export function OrdersPage(props: OrdersPageProps) {
           <span className="eyebrow">Order Status</span>
           <h2>Latest order</h2>
         </div>
-        <button className="ghost" onClick={props.onRefresh}>
+        <button className="ghost" onClick={props.onRefresh} disabled={!props.order}>
           Poll
         </button>
       </div>

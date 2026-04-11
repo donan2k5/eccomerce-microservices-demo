@@ -3,6 +3,8 @@ export * from './database/typeorm.config';
 export * from './events';
 export * from './guards/jwt-auth.guard';
 export * from './guards/jwt.strategy';
+export * from './http/api-exception.filter';
+export * from './http/bootstrap-http-app';
 export * from './idempotency/processed-event.entity';
 export * from './idempotency/typeorm-processed-events.store';
 export * from './outbox/outbox.entity';

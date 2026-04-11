@@ -18,6 +18,7 @@ import {
 import { CheckoutService } from './orders/checkout.service';
 import { OrdersApplicationService } from './orders/orders.application.service';
 import { OrdersController } from './orders/orders.controller';
+import { ProductCatalogClient } from './orders/product-catalog.client';
 import {
   OrdersQueryService,
   OrdersStatusRepository,
@@ -43,6 +44,7 @@ import { OrderQueuePollerService } from './sqs/order-queue-poller.service';
     OrdersStatusRepository,
     OrdersTransactionManagerFactory,
     OrdersApplicationService,
+    ProductCatalogClient,
     OrderSagaService,
     OrderEventsConsumer,
     OrderQueuePollerService,
@@ -63,7 +65,8 @@ import { OrderQueuePollerService } from './sqs/order-queue-poller.service';
     },
     {
       provide: CheckoutService,
-      useFactory: () => new CheckoutService(() => randomUUID())
+      inject: [ProductCatalogClient],
+      useFactory: (catalog: ProductCatalogClient) => new CheckoutService(catalog, () => randomUUID())
     }
   ]
 })

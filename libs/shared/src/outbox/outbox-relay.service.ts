@@ -10,6 +10,7 @@ export interface PendingOutboxRecord {
 export interface OutboxRelayRepository {
   getPending(limit?: number): Promise<PendingOutboxRecord[]>;
   markPublished(id: string): Promise<void>;
+  recordAttempt(id: string, attempts: number, reason: string): Promise<void>;
   markFailed(id: string, attempts: number, reason: string): Promise<void>;
 }
 
@@ -37,11 +38,14 @@ export abstract class OutboxRelayService {
         await this.repository.markPublished(record.id);
       } catch (error) {
         const attempts = record.attempts + 1;
+        const message = error instanceof Error ? error.message : 'Unknown publish error';
 
         if (attempts >= 3) {
-          const message = error instanceof Error ? error.message : 'Unknown publish error';
           await this.repository.markFailed(record.id, attempts, message);
+          continue;
         }
+
+        await this.repository.recordAttempt(record.id, attempts, message);
       }
     }
   }

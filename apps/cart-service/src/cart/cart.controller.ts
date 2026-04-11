@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 
 import { CartService } from './cart.service';
+import { AddCartItemDto } from './cart.dto';
 
 @Controller('cart')
 export class CartController {
@@ -12,10 +13,7 @@ export class CartController {
   }
 
   @Post(':userId/items')
-  async addItem(
-    @Param('userId') userId: string,
-    @Body() body: { productId: string; quantity: number; price: number; name: string }
-  ) {
+  async addItem(@Param('userId') userId: string, @Body() body: AddCartItemDto) {
     await this.cartService.addItem(userId, body);
     return { success: true };
   }

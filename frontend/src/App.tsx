@@ -17,6 +17,7 @@ import { LoginPage } from './pages/LoginPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { formatTokenPreview } from './services/api';
 import { AppProvider, useAppState } from './state/AppState';
 
 function AppShell() {
@@ -59,7 +60,7 @@ function AppShell() {
         </div>
         <div className="token-box">
           <span>JWT</span>
-          <code>{auth.token || 'No token yet'}</code>
+          <code>{formatTokenPreview(auth.token)}</code>
         </div>
         <div className="summary-card sidebar-summary">
           <span>Session</span>
@@ -84,13 +85,14 @@ function PublicOnlyRoute() {
 }
 
 function LoginRoute() {
-  const { auth, setAuthField, login } = useAppState();
+  const { auth, busy, setAuthField, login } = useAppState();
 
   return (
     <div className="page-stack">
       <LoginPage
         email={auth.email}
         password={auth.password}
+        isBusy={busy}
         onEmailChange={(email) => setAuthField('email', email)}
         onPasswordChange={(password) => setAuthField('password', password)}
         onSubmit={() => void login()}
@@ -111,7 +113,7 @@ function LoginRoute() {
 }
 
 function RegisterRoute() {
-  const { auth, setAuthField, register } = useAppState();
+  const { auth, busy, setAuthField, register } = useAppState();
 
   return (
     <div className="page-stack">
@@ -119,6 +121,7 @@ function RegisterRoute() {
         name={auth.name}
         email={auth.email}
         password={auth.password}
+        isBusy={busy}
         onNameChange={(name) => setAuthField('name', name)}
         onEmailChange={(email) => setAuthField('email', email)}
         onPasswordChange={(password) => setAuthField('password', password)}
