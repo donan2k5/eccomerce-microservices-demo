@@ -19,6 +19,7 @@ type AuthState = {
   email: string;
   password: string;
   token: string;
+  userId: string;
 };
 
 type AppProviderProps = PropsWithChildren<{
@@ -35,8 +36,9 @@ type AppStateContextValue = {
   order: OrderView | null;
   products: ProductView[];
   setAuthField: (field: AuthField, value: string) => void;
-  register: () => Promise<void>;
-  login: () => Promise<void>;
+  register: () => Promise<boolean>;
+  login: () => Promise<boolean>;
+  logout: () => void;
   loadProducts: () => Promise<void>;
   addToCart: (product: ProductView) => Promise<void>;
   loadCart: () => Promise<void>;
@@ -46,34 +48,35 @@ type AppStateContextValue = {
   fetchOrder: (orderId: string) => Promise<void>;
 };
 
-const USER_ID = 'demo-user';
+/** Decode the `sub` claim (userId UUID) from a JWT without a library. */
+function decodeJwtUserId(token: string): string {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1])) as Record<string, unknown>;
+    return typeof payload.sub === 'string' ? payload.sub : '';
+  } catch {
+    return '';
+  }
+}
 
 const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 function fallbackAuth(): AuthState {
-  return {
-    name: '',
-    email: 'john@example.com',
-    password: 'secret',
-    token: ''
-  };
+  return { name: '', email: '', password: '', token: '', userId: '' };
 }
 
 export function AppProvider(props: AppProviderProps) {
-  const initialAuth = props.initialAuth;
   const [auth, setAuth] = useState<AuthState>(() => {
-    if (initialAuth) {
-      return initialAuth;
-    }
-
+    if (props.initialAuth) return props.initialAuth;
     const persisted = readClientState();
     return {
-      name: persisted.auth?.name ?? fallbackAuth().name,
-      email: persisted.auth?.email ?? fallbackAuth().email,
-      password: fallbackAuth().password,
-      token: ''
+      name: persisted.auth?.name ?? '',
+      email: persisted.auth?.email ?? '',
+      password: '',
+      token: '',
+      userId: persisted.auth?.userId ?? ''
     };
   });
+
   const [products, setProducts] = useState<ProductView[]>([]);
   const [cartItems, setCartItems] = useState<CartItemView[]>([]);
   const [order, setOrder] = useState<OrderView | null>(null);
@@ -81,26 +84,22 @@ export function AppProvider(props: AppProviderProps) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('System ready.');
 
+  // Persist non-sensitive auth fields
   useEffect(() => {
     writeClientState({
-      auth: {
-        name: auth.name,
-        email: auth.email
-      },
+      auth: { name: auth.name, email: auth.email, userId: auth.userId },
       latestOrderId
     });
-  }, [auth.email, auth.name, latestOrderId]);
+  }, [auth.email, auth.name, auth.userId, latestOrderId]);
 
-  useEffect(() => {
-    setAccessToken(auth.token);
-  }, [auth.token]);
+  // Keep axios auth header in sync
+  useEffect(() => { setAccessToken(auth.token); }, [auth.token]);
 
   async function runSafely<T>(action: () => Promise<T>, fallback: T): Promise<T> {
     try {
       return await action();
     } catch (error) {
-      const safeError = createApiError(error);
-      setMessage(safeError.message);
+      setMessage(createApiError(error).message);
       return fallback;
     }
   }
@@ -115,146 +114,137 @@ export function AppProvider(props: AppProviderProps) {
   }
 
   function setAuthField(field: AuthField, value: string) {
-    setAuth((current) => ({ ...current, [field]: value }));
+    setAuth((cur) => ({ ...cur, [field]: value }));
   }
 
   async function register() {
     return runBusy(async () => {
-      const response = await userApi.post('/auth/register', {
+      const res = await userApi.post('/auth/register', {
         name: auth.name,
         email: auth.email,
         password: auth.password
       });
-      setAuth((current) => ({
-        ...current,
-        password: '',
-        token: response.data.accessToken
-      }));
-      setMessage('Registered user and stored the session in memory.');
-    }, undefined);
+      const token: string = res.data.accessToken;
+      const userId = decodeJwtUserId(token);
+      setAuth((cur) => ({ ...cur, password: '', token, userId }));
+      setMessage('Registration successful.');
+      return true;
+    }, false);
   }
 
   async function login() {
     return runBusy(async () => {
-      const response = await userApi.post('/auth/login', {
+      const res = await userApi.post('/auth/login', {
         email: auth.email,
         password: auth.password
       });
-      setAuth((current) => ({
-        ...current,
-        password: '',
-        token: response.data.accessToken
-      }));
-      setMessage('Logged in successfully.');
-    }, undefined);
+      const token: string = res.data.accessToken;
+      const userId = decodeJwtUserId(token);
+      setAuth((cur) => ({ ...cur, password: '', token, userId }));
+      setMessage('Login successful.');
+      return true;
+    }, false);
+  }
+
+  function logout() {
+    setAuth(fallbackAuth());
+    setAccessToken('');
+    setCartItems([]);
+    setOrder(null);
+    setLatestOrderId('');
+    setMessage('Logged out.');
   }
 
   async function loadProducts() {
     return runSafely(async () => {
-      const response = await productApi.get('/products');
-      setProducts(response.data);
-      setMessage('Loaded products from product-service.');
+      const res = await productApi.get('/products');
+      setProducts(res.data);
+      setMessage('Products loaded.');
     }, undefined);
   }
 
   async function addToCart(product: ProductView) {
+    const userId = auth.userId || auth.email;
     return runBusy(async () => {
-      await cartApi.post(`/cart/${USER_ID}/items`, {
+      await cartApi.post(`/cart/${userId}/items`, {
         productId: product.id,
         quantity: 1,
         price: product.price,
         name: product.name
       });
-      setMessage(`Added ${product.name} to cart.`);
+      setMessage(`Added "${product.name}" to cart.`);
       await loadCart();
     }, undefined);
   }
 
   async function loadCart() {
+    const userId = auth.userId || auth.email;
     return runSafely(async () => {
-      const response = await cartApi.get(`/cart/${USER_ID}`);
-      setCartItems(response.data);
-      setMessage('Loaded cart from cart-service.');
+      const res = await cartApi.get(`/cart/${userId}`);
+      setCartItems(res.data);
     }, undefined);
   }
 
   async function removeFromCart(productId: string) {
+    const userId = auth.userId || auth.email;
     return runBusy(async () => {
-      await cartApi.delete(`/cart/${USER_ID}/items/${productId}`);
+      await cartApi.delete(`/cart/${userId}/items/${productId}`);
       await loadCart();
     }, undefined);
   }
 
   async function clearCart() {
+    const userId = auth.userId || auth.email;
     return runBusy(async () => {
-      await cartApi.delete(`/cart/${USER_ID}`);
+      await cartApi.delete(`/cart/${userId}`);
       setCartItems([]);
-      setMessage('Cleared cart.');
+      setMessage('Cart cleared.');
     }, undefined);
   }
 
   async function checkout() {
     if (cartItems.length === 0) {
-      setMessage('Cart is empty. Add products before checkout.');
+      setMessage('Cart is empty.');
       return null;
     }
-
+    const userId = auth.userId || auth.email;
     return runBusy(async () => {
-      const response = await orderApi.post('/orders/checkout', {
-        userId: USER_ID,
-        items: cartItems.map((item) => ({
-          productId: item.productId,
-          quantity: item.quantity
-        }))
+      const res = await orderApi.post('/orders/checkout', {
+        userId,
+        items: cartItems.map((i) => ({ productId: i.productId, quantity: i.quantity }))
       });
-      const createdOrder = {
-        id: response.data.orderId,
-        userId: USER_ID,
-        total: cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
-        status: response.data.status
-      } satisfies OrderView;
+      const createdOrder: OrderView = {
+        id: res.data.orderId,
+        userId,
+        total: cartItems.reduce((s, i) => s + i.price * i.quantity, 0),
+        status: res.data.status
+      };
       setOrder(createdOrder);
       setLatestOrderId(createdOrder.id);
-      setMessage('Checkout submitted. Poll order state to watch saga progress.');
+      setMessage('Order submitted — tracking saga...');
       return createdOrder.id;
     }, null);
   }
 
   async function fetchOrder(orderId: string) {
-    if (!orderId) {
-      setMessage('No order to poll yet.');
-      return;
-    }
-
+    if (!orderId) { setMessage('No order to poll.'); return; }
     return runSafely(async () => {
-      const response = await orderApi.get(`/orders/${orderId}`);
-      setOrder(response.data);
-      setLatestOrderId(response.data.id);
-      setMessage(`Order status is ${response.data.status}.`);
+      const res = await orderApi.get(`/orders/${orderId}`);
+      setOrder(res.data);
+      setLatestOrderId(res.data.id);
+      setMessage(`Order status: ${res.data.status}`);
     }, undefined);
   }
 
   return (
     <AppStateContext.Provider
       value={{
-        auth,
-        busy,
-        cartItems,
+        auth, busy, cartItems,
         isAuthenticated: Boolean(auth.token),
-        latestOrderId,
-        message,
-        order,
-        products,
-        setAuthField,
-        register,
-        login,
-        loadProducts,
-        addToCart,
-        loadCart,
-        removeFromCart,
-        clearCart,
-        checkout,
-        fetchOrder
+        latestOrderId, message, order, products,
+        setAuthField, register, login, logout,
+        loadProducts, addToCart, loadCart,
+        removeFromCart, clearCart, checkout, fetchOrder
       }}
     >
       {props.children}
@@ -263,10 +253,7 @@ export function AppProvider(props: AppProviderProps) {
 }
 
 export function useAppState() {
-  const context = useContext(AppStateContext);
-  if (!context) {
-    throw new Error('useAppState must be used within AppProvider');
-  }
-
-  return context;
+  const ctx = useContext(AppStateContext);
+  if (!ctx) throw new Error('useAppState must be used within AppProvider');
+  return ctx;
 }

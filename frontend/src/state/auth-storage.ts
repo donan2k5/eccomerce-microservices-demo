@@ -4,6 +4,7 @@ export type ClientState = {
   auth?: {
     name?: string;
     email?: string;
+    userId?: string;
   };
   latestOrderId?: string;
 };

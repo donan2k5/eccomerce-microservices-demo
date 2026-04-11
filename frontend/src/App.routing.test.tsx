@@ -58,8 +58,9 @@ function renderApp(path: string, initialAuthToken = '') {
       initialAuth={{
         name: 'Demo User',
         email: 'john@example.com',
-        password: 'secret',
-        token: initialAuthToken
+        password: '',
+        token: initialAuthToken,
+        userId: 'user-uuid-001'
       }}
     >
       <MemoryRouter initialEntries={[path]}>
@@ -74,23 +75,29 @@ describe('frontend routing', () => {
     window.localStorage.clear();
   });
 
-  it('redirects guests to the login page for protected routes', async () => {
-    renderApp('/cart');
+  it('renders the public home page for guests on /', async () => {
+    renderApp('/');
 
-    expect(await screen.findByRole('heading', { name: /sign in to orchestrate/i })).toBeVisible();
-    expect(screen.getByText(/authenticate, browse catalog data/i)).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /shop smarter, live better/i })).toBeVisible();
+    expect(screen.getByText(/discover thousands of products/i)).toBeVisible();
+  });
+
+  it('redirects guests to the login page for protected routes', async () => {
+    renderApp('/app/cart');
+
+    expect(await screen.findByRole('heading', { name: /sign in to xbrain shop/i })).toBeVisible();
   });
 
   it('renders the register page on /register', async () => {
     renderApp('/register');
 
-    expect(await screen.findByRole('heading', { name: /create account/i })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /create your account/i })).toBeVisible();
   });
 
-  it('renders product catalog on /products when authenticated', async () => {
-    renderApp('/products', 'token-123');
+  it('renders product catalog on /app/products when authenticated', async () => {
+    renderApp('/app/products', 'token-123');
 
-    expect(await screen.findByRole('heading', { name: /^Products$/i })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /all products/i })).toBeVisible();
     expect(await screen.findByText('SQS Sneakers')).toBeVisible();
   });
 });
